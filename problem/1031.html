@@ -59,7 +59,6 @@ int N,M;
 std::vector&lt;std::pair&lt;int, int&gt; &gt; rows, cols;
 std::vector&lt;std::vector&lt;int&gt; &gt; result;
 
-// 대진표의 성립을 확인
 int check(){
         std::vector&lt;std::pair&lt;int, int&gt; &gt; r = rows, c = cols;
 
@@ -71,7 +70,7 @@ int check(){
                 if(r[i].first &gt; c.size())
                         return -1;
                 for(int j = 0, k = 0; k &lt; r[i].first &amp;&amp; j &lt; c.size();j++){
-//                      printf(&quot;%d %d (%d) - %d&quot;,r[i].second, c[j].second, result[r[i].second][c[j].second], c[j].first);
+//                      printf(&quot;%d %d (%d) - %d\n&quot;,r[i].second, c[j].second, result[r[i].second][c[j].second], c[j].first);
                         if(result[r[i].second][c[j].second])continue;
                         k++;
                         if(!c[j].first)
@@ -85,13 +84,13 @@ int check(){
                 if(c[j].first)return -1;
         return 0;
 }
-//두 시합 연결
+
 void connect(int n, int m){
         result[rows[n].second][cols[m].second]=1;
         rows[n].first--;
         cols[m].first--;
 }
-//두 시합 연결 해제
+
 void disconnect(int n, int m){
         result[rows[n].second][cols[m].second]=0;
         rows[n].first++;
@@ -107,18 +106,17 @@ int main(){
         for(int i=0;i&lt;N;rows[i++].second = i)scanf(&quot;%d&quot;,&amp;rows[i].first);
         for(int i=0;i&lt;M;cols[i++].second = i)scanf(&quot;%d&quot;,&amp;cols[i].first);
 
-//처음부터 대진표가 성립 안하면 실패
         if(check())
                 goto fail;
 
         for(int i=0;i&lt;N;i++){
                 for(int j=M-1;j&gt;=0;j--){
                         if(rows[i].first&gt;0 &amp;&amp; cols[j].first&gt;0){
-//                              printf(&quot;%d %d connected&quot;,rows[i].second, cols[j].second);
+//                              printf(&quot;%d %d connected\n&quot;,rows[i].second, cols[j].second);
                                 connect(i,j);
                                 if(check()){
                                         disconnect(i,j);
-//                                      printf(&quot;%d %d disconnected&quot;,rows[i].second, cols[j].second);
+//                                      printf(&quot;%d %d disconnected\n&quot;,rows[i].second, cols[j].second);
                                 }
                         }
                 }
@@ -130,14 +128,12 @@ int main(){
         for(int i=0;i&lt;N;i++){
                 for(int j=0;j&lt;M;j++)
                         printf(&quot;%d&quot;,result[i][j]);
-                printf(&quot;
-&quot;);
+                printf(&quot;\n&quot;);
         }
 
         return 0;
 fail:
-        printf(&quot;-1
-&quot;);
+        printf(&quot;-1\n&quot;);
         return 0;
 }
 </code>
