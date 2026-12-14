@@ -71,8 +71,7 @@ int check(){
                 if(r[i].first &gt; c.size())
                         return -1;
                 for(int j = 0, k = 0; k &lt; r[i].first &amp;&amp; j &lt; c.size();j++){
-//                      printf(&quot;%d %d (%d) - %d
-&quot;,r[i].second, c[j].second, result[r[i].second][c[j].second], c[j].first);
+//                      printf(&quot;%d %d (%d) - %d&quot;,r[i].second, c[j].second, result[r[i].second][c[j].second], c[j].first);
                         if(result[r[i].second][c[j].second])continue;
                         k++;
                         if(!c[j].first)
@@ -115,13 +114,11 @@ int main(){
         for(int i=0;i&lt;N;i++){
                 for(int j=M-1;j&gt;=0;j--){
                         if(rows[i].first&gt;0 &amp;&amp; cols[j].first&gt;0){
-//                              printf(&quot;%d %d connected
-&quot;,rows[i].second, cols[j].second);
+//                              printf(&quot;%d %d connected&quot;,rows[i].second, cols[j].second);
                                 connect(i,j);
                                 if(check()){
                                         disconnect(i,j);
-//                                      printf(&quot;%d %d disconnected
-&quot;,rows[i].second, cols[j].second);
+//                                      printf(&quot;%d %d disconnected&quot;,rows[i].second, cols[j].second);
                                 }
                         }
                 }
