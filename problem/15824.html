@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link class="link" rel="icon" type="image/png" size="32x32" href="https://www.acmicpc.net/favicon-32x32.png">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+    <!-- Syntex Highlight -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <link href="../css/public.css" rel="stylesheet"/>
+    <link href="../css/problem.css" rel="stylesheet"/>
+    <script type="module" src="../js/problem.js"></script>
+  </head>
+  <body>
+    <div id="contents" class="container">
+        <h1 class="title"></h1>
+<pre>
+Solved.ac 6class 문제 중 하나
+
+처음에는 겁나 간단하게 접근해서 이렇게 풀리면 실버 3~2딱인데? 생각했는데
+역시나 그렇게 간단하진 않았으나 식을 유도하고나니까 꽤나 간단했다. 예제 2번을 예시로 유도해보자
+<code class="text">
+6
+1 4 5 5 6 10
+</code>
+이건데, 이것을 정렬하면 다음처럼 될 것이다.
+<code class="text">
+6
+10 6 5 5 4 1
+</code>
+정렬된 상황에서 1번과 2번 만큼의 차의 조합의 수는 1개, 3번기준 2개, 4번 4개, 5번 8개, 6번 16개로 늘어난다.
+2번과 3~6번도 각각 1개, 2개, 4개, 8개 로 늘어난다. 이를 단순하게 나열해보자.
+<code class="text">
+//1번에서 가능한 조합별 차이의 나열
+4 //10 - 4
+5 5 // 10 - 5
+5 5 5 5 // 10 - 5
+6 6 6 6 6 6 6 6 // 10 - 4
+9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 // 10 - 1
+
+//2번
+1
+1 1
+2 2 2 2
+5 5 5 5 5 5 5 5
+
+//3번
+0
+1 1
+4 4 4 4
+
+//4번
+1
+4 4
+
+//5번
+3
+</code>
+
+처럼 된다. 이걸 좀 더 일반화 해서 적으면 다음처럼 될 것이다.
+<code class="text">
+a[0] - a[1] => 1ea
+a[0] - a[2] => 2ea
+a[0] - a[3] => 4ea
+a[0] - a[4] => 8ea
+a[0] - a[5] => 16ea
+
+a[1] - a[2] => 1ea
+a[1] - a[3] => 2ea
+a[1] - a[4] => 4ea
+a[1] - a[5] => 8ea
+
+a[2] - a[3] => 1ea
+a[2] - a[4] => 2ea
+a[2] - a[5] => 4ea
+
+a[3] - a[4] => 1ea
+a[3] - a[5] => 2ea
+
+a[4] - a[5] => 1ea
+</code>
+
+이제 이걸 개수가 같은거 끼리 더해보면 다음과 같은 결과가 나온다.
+<code class="text">
+(a[0]+a[1]+a[2]+a[3]+a[4]) - (a[1]+a[2]+a[3]+a[4]+a[5]) => 1ea
+(a[0]+a[1]+a[2]+a[3]) - (a[2]+a[3]+a[4]+a[5]) => 2ea
+(a[0]+a[1]+a[2]) - (a[3]+a[4]+a[5]) => 4ea
+(a[0]+a[1]) - (a[4]+a[5]) => 8ea
+(a[0]) - (a[5]) => 16ea
+</code>
+
+자, 여기서 S[n] = sum of(a[k])(k = 1 to n) 으로 정의 하고 정리하면 다음과 같이 정리가 될 것이다.
+<code class="text">
+S[4] - (S[5] - S[0]) => 1ea
+S[3] - (S[5] - S[1]) => 2ea
+S[2] - (S[5] - S[2]) => 4ea
+S[1] - (S[5] - S[3]) => 8ea
+S[0] - (S[5] - S[4]) => 16ea
+</code>
+
+여기서 구간합 배열이기에, 다음과 같이 정리해도 동일한 값이 나올 것이다.
+
+<code class="text">
+S[0] - (S[5] - S[4]) => 1ea
+S[1] - (S[5] - S[3]) => 2ea
+S[2] - (S[5] - S[2]) => 4ea
+S[3] - (S[5] - S[1]) => 8ea
+S[4] - (S[5] - S[0]) => 16ea
+</code>
+
+이것의 전체합인 t를 구하려면 결국
+t = sum of (S[k] - (S[N-1] - S[N - 2 - k])) (k = 0 to N-2) 로 볼 수 있다.
+
+결국 해당 문제에서 요구하는 바는, 해당 식을 계산한 결과가 얼마인가? 라는 것을 알 수 있다.
+
+약간 기분 좋고 심심해서 풀이를 다 풀어 적었는데, 좋은게 좋은거지 뭐
+
+<code class="c++">
+#include &lt;cstdio&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+typedef long long ll;
+
+int N;
+
+static const ll p = 1000000007;
+std::vector&lt;ll&gt; det;
+std::vector&lt;ll&gt; total;
+
+int main(){
+        scanf(&quot;%d&quot;,&amp;N);
+        det.resize(N);
+        total.resize(N);
+        for(auto &amp;n : det)
+                scanf(&quot;%lld&quot;,&amp;n);
+        std::sort(det.begin(),det.end(),std::greater&lt;int&gt;());
+        total[0] = det[0];
+        for(size_t i = 1; i &lt; det.size();i++)
+                total[i] = (total[i-1] + det[i]) % p;
+        ll mul = 1;
+        ll sum = 0;
+        for(size_t i = 0; i &lt; N - 1; i++){
+                ll c = (total[i] - (total[N-1] - total[N-2-i]) + p) % p;
+                sum = (sum + c * mul) % p;
+                mul &lt;&lt;= 1;
+                mul %= p;
+        }
+        printf(&quot;%lld\n&quot;,sum);
+        return 0;
+}
+</code>
+
+정말 간단하지 않은가? 결국 문제에서 요구하는 바는 해당 내용을 위 수식으로 바꿀 수 있는가?가 요구하는 바 였던 것이다.
+
+</pre>
+    </div>
+    <script>hljs.highlightAll()</script>
+  </body>
+</html>
