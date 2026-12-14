@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link class="link" rel="icon" type="image/png" size="32x32" href="https://www.acmicpc.net/favicon-32x32.png">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+    <!-- Syntex Highlight -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <link href="../css/public.css" rel="stylesheet"/>
+    <link href="../css/problem.css" rel="stylesheet"/>
+    <script type="module" src="../js/problem.js"></script>
+  </head>
+  <body>
+    <div id="contents" class="container">
+        <h1 class="title"></h1>
+<pre>
+BOJ 부활하고 다이아 좀 푼 다음 solved.ac 좀 할까 하면서 한 class 6 문제
+
+정말 간단하다. tree build를 하는과정으로, 기존에 없던 노드면 새로 만들고, 있던 노드면 그것을 쓰면 된다.
+
+이제 tree를 순회하면서, 순회 기준을 문자열 사전순으로 하면서, 깊이만큼 --를 붙여주면 되는 간단한 문제다.
+
+<code class="c++">
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;map&gt;
+
+int N;
+std::vector&lt;int&gt; K;
+
+typedef struct node node_t;
+struct node{
+        std::map&lt;std::string, node_t*&gt; path;
+};
+
+void print(node_t* node, int depth){
+        for(auto&amp; s : node-&gt;path){
+                for(int i = 0; i &lt; depth ; i++)
+                        printf(&quot;--&quot;);
+                printf(&quot;%s\n&quot;, s.first.c_str());
+                print(s.second, depth+1);
+        }
+}
+
+int main(){
+        scanf(&quot;%d&quot;,&amp;N);
+        K.resize(N);
+        node_t* head = new node_t;
+        for(int i = 0; i &lt; N; i++){
+                scanf(&quot;%d&quot;,&amp;K[i]);
+                char food[23]=&quot;&quot;;
+                node_t* now = head;
+                for(int j = 0; j &lt; K[i]; j++){
+                        scanf(&quot; %s&quot;,food);
+                        std::string _food(food);
+                        if(now-&gt;path.find(_food) == now-&gt;path.end())
+                                now-&gt;path[_food] = new node_t;
+                        now = now-&gt;path[_food];
+                }
+        }
+        print(head, 0);
+        return 0;
+}
+</code>
+
+map이 너무 친숙해서 그런가 gold 3이나 될 문제인가? 싶지만, 문자열 비교, 문자열 key로 한 tree 구조 build의 개념만 생각하면 적당한가? 싶은 생각이 든다.
+
+깊이가 15개, 문자 길이도 15개가 최대인지라 매 노드마다 정렬 후에 탐색해도 크게 문제 없어서 굳이 map일 필요도 없긴 하다. 구현이 더 간편했을 뿐
+</pre>
+    </div>
+    <script>hljs.highlightAll()</script>
+  </body>
+</html>
