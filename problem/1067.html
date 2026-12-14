@@ -147,9 +147,8 @@ int main(){
                 x_ntt[i] = x_ntt[i] * y_ntt[i] % p;
         ntt(y_ntt, x_ntt, M, 1, 0, true);
         ll max_res = 0;
-        for(auto &amp; v : y_ntt){
-//              printf(&quot;%lld &quot;, v);
-                max_res = std::max(v, max_res);
+        for(int i = N - 1; i &lt; 2*N - 1; i++){
+                max_res = std::max(y_ntt[i], max_res);
         }
         printf(&quot;%lld\n&quot;,max_res);
         return 0;
