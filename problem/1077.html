@@ -126,7 +126,15 @@ int main(){
                 });
         std::sort(_c.begin()+1,_c.end(),[base=_c[0]](const point_t&amp; a,const point_t&amp; b){
                         long double c=ccw(base,a,b);
-                        return (-1e-15 &lt; c &amp;&amp; c &lt; 1e-15) ? a.x + a.y &lt; b.x + b.y : c &gt; 0;
+                        if(c==0){
+                                auto adx = a.x - base.x;
+                                auto ady = a.y - base.y;
+                                auto bdx = b.x - base.x;
+                                auto bdy = b.y - base.y;
+                                return adx * adx + ady * ady &lt; bdx * bdx + bdy * bdy;
+                        }
+                        else
+                                return c &gt; 0;
                 });
 
 //      for(auto&amp; p : _c) printf(&quot;%Lf %Lf\n&quot;, p.x, p.y);printf(&quot;\n&quot;);
@@ -142,8 +150,6 @@ int main(){
 }
 </code>
 
-이걸 이해하기 정말 힘들었는데, 컴공에서 푸리에 변환이 왜 필수 과목에 포함이 안될까?
-2학년때도 수학을 포함시켜서 행렬을 통한 점화식 고속화, 푸리에 변환을 통한 회전 수열의 곱 수열 고속 연산 등은 필요하지 않을까 싶은데...
 </pre>
     </div>
     <script>hljs.highlightAll()</script>
