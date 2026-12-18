@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+    <link class="link" rel="icon" type="image/png" size="32x32" href="https://www.acmicpc.net/favicon-32x32.png">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+    <!-- Syntex Highlight -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/a11y-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <link href="../css/public.css" rel="stylesheet"/>
+    <link href="../css/problem.css" rel="stylesheet"/>
+    <script type="module" src="../js/problem.js"></script>
+  </head>
+  <body>
+    <div id="contents" class="container">
+        <h1 class="title"></h1>
+<pre>
+앞에서 순차적으로 다이아 문제 풀기 점화식 편이다.
+
+사실 문제 조건을 하나 하나 뜯어보면 그렇게까지 복잡하지는 않다.
+
+이전에 <a href="./1533.html">1533 - 길의 개수</a> 문제를 해봤다면 특히 풀이는 더 빠르게 떠오를 것이다.
+
+우선, 처음 입력의 N개의 곡에 대한 정보는, 9*9 행렬에 저장할 수있다.
+
+나는 이것을 j_map[i][j] 행렬에 저장했고, i번 장르의 j분 걸리는 곡의 개수가 행렬의 원소가 되겠다.
+
+또한, 이후는 평범하게 장르에 대한 인접 행렬이 나온다. 이 정보는 그대로 a_map[i][j]에 저장했다.
+
+그리고 요구하는 출력은 [A,B] 구간의 합을 요구한다.
+
+우선 시간이 최대 9분, 최소 1분까지 있으니 간단한 점화식을 생각해 볼 수 있을 것이다
+
+임의로 dp[n][k] 를 만든다고 생각해보자, 이 때, dp[n][k]는 n분째 에 k번 장르로 끝나는 경우의 수로 정의하고 생각해보자.
+
+그렇다면 필요한 dp[n][k]에 대한 점화식은 어떻게 구성이 될까?
+
+dp[n][k] = sumof(sumof(dp[n-i][j] * a_map[j][k] * j_map[k][i])(j = 1 to 9))(i = 1 to 9) 형태의 식이 나온다.
+
+이 식에 대해 어떻게 확장행렬을 세워서 점화식 행렬을 만들지는 위 1533 문제를 경험해 봤다면 어렵지 않게 할 수 있다.
+
+즉, dp_mat[n] = E * dp_mat[n-1] 형태를 만족하는 E 행렬을 찾고나면 결국, dp_mat[n] = E^n * dp_mat[0] 형태가 됨을 알 수 있다.
+
+이제는 그렇게 구한 특정 n분의 결과에 대해서, [A,B] 구간합을 구해야하는데 이것도 말이 안된다.
+
+이 때, 누적합 배열의 원리를 이용하면, S[B] - S[A-1] 을 하면 빠르게 저 구간 합을 구할 수 있을 것이고, 그렇기에 우리는 이제 S를 어떻게 빠르게 구할까를 고민해봐야 한다.
+
+임의의 n분의 곡 개수를 t[n]이라고 생각해보자.
+
+그러면 S[n] = sumof(t[k])(k=1 to N) 이 될 것이다.
+
+여기서 그러면 t[n]을 E^n*dp_mat[0] 형태로 바꿔보면 다음과 같다.
+
+S[n] = {sumof(E^k)(k=1 to N)| 이하 X[N]} * dp_mat[0]
+
+이 때, n이 짝수일경우 다음처럼 나타낼 수 있을 것이다.
+
+S[2k] = X[2k] * dp_mat[0] = E^k * X[k] + X[k] = (E^k + I) * X[k] * dp_mat[0]
+
+이렇게 되면, 우리는 E 및 X 에 대한 LCA를 신속하게 구하기 위한 점화식을 획득한 셈이다.
+
+X[1] = (E^1 + I)X[0](== I)
+X[2] = (E^2 + I)X[1]
+X[4] = (E^4 + I)X[2]
+... 일 것이고, 
+E[1] = E[0]^2
+E[2] = E[1]^2
+E[4] = E[2]^2
+... 이기 때문이다.
+
+
+그렇다면, 임의의 자연수 k에 대해서, 어떻개 S[k]를 X의 LCA를 통해 구할 수 있을까?
+
+k를 13이라고 생각해보고, k의 마지막 비트를 기준으로 확인해보자.
+mat = | 0 |(0행렬)
+k & 1 ==> true
+        mat = mat * E[1] + X[1]
+k & 2 ==> false
+k & 4 ==> true
+        mat = mat * E[4] + X[4]
+k & 8 ==> true
+        mat = mat * E[8] + X[8]
+S[k] = mat * dp_vec
+가 될 것이고, 이 S[k] 내의 원소를 전부 합한 것이 문제에서 요구하는 정답이 될 것이다.
+
+LCA는 내가 분할정복을 top-down 보다 bottom-up 방향으로 하는게 편할거 같아서 생각한 것이니, top-down이 편하다 생각하면 그렇게 구현하면 된다.
+
+아무튼 이제 S[B] 와 S[A-1] 을 구해서 두개의 차이를 구하면 문제에서 요청한 정답이 나올 것이다.
+
+<code class="c++">
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+#include &lt;vector&gt;
+
+const long long MOD = 600921647;
+
+int j_map[10][10];
+int a_mat[10][10];
+int N, M;
+int A, B;
+
+typedef struct square_matrix{
+	size_t size;
+	long long mat[81][81];
+}sqm;
+
+sqm ex_mat[40], sum_mat[40];
+
+long long dp_vec[81];
+
+auto print_mat = [](sqm&amp; t){
+	for(int i = 0; i &lt; t.size; i ++){
+		for(int j = 0; j &lt; t.size; j++){
+			printf(&quot;%lld &quot;, t.mat[i][j]);
+			if(j%9==8)printf(&quot; &quot;);
+		}
+		printf(&quot;\n&quot;);
+		if(i%9==8)printf(&quot;\n&quot;);
+	}
+	printf(&quot;\n&quot;);
+};
+
+void init_sqm(sqm&amp; a){
+	a.size = 81;
+	memset(a.mat, 0, sizeof(a.mat));
+	for(int i = 0; i &lt; 72; i++)
+		a.mat[i+9][i] = 1;
+
+	for(int i = 0; i &lt; 9; i++){
+		for(int j = 0; j &lt; 9; j++){
+			for(int k = 0; k &lt; 9; k++){
+//				a.mat[i][j*9 + k] = dp_vec[(9-j-1)*9 + k] * a_mat[j+1][i+1];
+				a.mat[i][j*9 + k] = a_mat[k+1][i+1] * j_map[i+1][j+1] % MOD;
+			}
+		}
+	}
+}
+
+void init_i_sqm(sqm&amp; a){
+	a.size = 81;
+	memset(a.mat, 0, sizeof(a.mat));
+	for(int i = 0; i &lt; 81; i++)
+		a.mat[i][i] = 1;
+}
+
+sqm operator*(sqm&amp; a, sqm&amp; b){
+	sqm c = { .size = a.size };
+	memset(c.mat, 0, sizeof(c.mat));
+	for(int i = 0; i &lt; a.size; i ++)
+		for(int j = 0;j &lt; a.size; j++)
+			for(int k = 0; k &lt; a.size; k++)
+				c.mat[i][j] = (c.mat[i][j] + a.mat[i][k] * b.mat[k][j]) % MOD;
+	return c;
+}
+
+sqm operator+(sqm&amp; a, sqm&amp; b){
+	sqm c = { .size = a.size };
+	for(int i = 0; i &lt; a.size; i++)
+		for(int j = 0; j &lt; a.size; j++)
+			c.mat[i][j] = (a.mat[i][j] + b.mat[i][j]) % MOD;
+	return c;
+}
+
+sqm operator*(sqm&amp;&amp; a, sqm&amp; b){
+	sqm c = { .size = a.size };
+	memset(c.mat, 0, sizeof(c.mat));
+	for(int i = 0; i &lt; a.size; i ++)
+		for(int j = 0;j &lt; a.size; j++)
+			for(int k = 0; k &lt; a.size; k++)
+				c.mat[i][j] = (c.mat[i][j] + a.mat[i][k] * b.mat[k][j]) % MOD;
+	return c;
+}
+
+sqm operator+(sqm&amp;&amp; a, sqm&amp; b){
+	sqm c = { .size = a.size };
+	for(int i = 0; i &lt; a.size; i++)
+		for(int j = 0; j &lt; a.size; j++)
+			c.mat[i][j] = (a.mat[i][j] + b.mat[i][j]) % MOD;
+	return c;
+}
+
+long long get_sum(int n){
+	long long res = 0;
+	if(n&lt;10){
+		for(int i = 9 - n; i &lt; 9; i++){
+			for(int j = 0; j &lt; 9; j ++){
+				res = (res + dp_vec[i*9+j]) % MOD;
+			}
+		}
+		return res;
+	}
+//	n-=9;
+	sqm ans = {.size = 81};
+	int t = 0;
+	while(n){
+		if(n&amp;1)
+			ans = ans * ex_mat[t] + sum_mat[t];
+		t++;
+		n&gt;&gt;=1;
+	}
+//	print_mat(ans);
+	for(int i = 72; i &lt; 81; i ++)
+		for(int j = 0; j &lt; 81; j++)
+			res = (res + dp_vec[j] * ans.mat[i][j]) % MOD;
+	return res;
+}
+
+void set_dp_vec(){
+	for(int i = 0; i &lt; 9 ;i++)
+		dp_vec[i+72] = j_map[i + 1][1];
+	for(int j = 7; j &gt;= 0; j--){
+		for(int i = 0; i &lt; 9; i++){
+			dp_vec[j*9+i] = j_map[i + 1][9-j];
+			for(int k = j + 1; k &lt; 9; k++){
+				for(int l = 0; l &lt; 9; l++){
+					dp_vec[j*9+i] = (dp_vec[j*9+i] +
+						dp_vec[k*9 + l] * a_mat[l + 1][i + 1] * j_map[i + 1][k-j]
+						) % MOD;
+				}
+			}	
+		}
+	}
+}
+
+int main(){
+	scanf(&quot;%d&quot;,&amp;N);
+	for(int i = 0,x,y;i&lt;N;i++){
+		scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		j_map[x + 1][y]++;
+	}
+	scanf(&quot;%d&quot;,&amp;M);
+	for(int i = 0;i&lt;M;i++){
+		char tmp[12];
+		scanf(&quot; %s&quot;,tmp);
+		for(int j = 0;tmp[j];j++)
+			a_mat[i+1][j+1] = tmp[j] == &apos;Y&apos;;
+	}
+	scanf(&quot;%d%d&quot;,&amp;A,&amp;B);
+
+	set_dp_vec();
+	init_sqm(ex_mat[0]);
+	init_i_sqm(sum_mat[0]);
+	for(size_t i = 1; (1LL &lt;&lt; i) &lt;= B; i++){
+		ex_mat[i] = ex_mat[i-1] * ex_mat[i-1];
+		sum_mat[i] = (sum_mat[0] + ex_mat[i-1]) * sum_mat[i-1];
+	}
+//	print_mat(ex_mat[0]);
+
+
+	long long a = get_sum(A-1);
+	long long b = get_sum(B);
+
+//	for(int i = 0 ; i &lt; 81; i ++){
+//		printf(&quot;%c &quot;,dp_vec[i] &gt; 9 ? &apos;#&apos; : dp_vec[i] + 0x30);
+//		if(i%9==8)printf(&quot; &quot;);
+//	}
+//	printf(&quot;\n\n&quot;);
+
+//	printf(&quot;a(%d) : %lld // b(%d) : %lld\n&quot;, A, a, B, b);
+	printf(&quot;%lld\n&quot;,(b-a+MOD)%MOD);
+}
+</code>
+
+개인적으로는 행렬의 확장 아이디어보다, 누적합을 위한 X 행렬의 LCA 유도 및 누적합 연산 과정 유도가 어려웠다.
+
+진지하게 출력 조건이 구간이 아닌 특정 K만 출력이었다면, 다이아 5가 아닌 플레 2~3 정도 되는 문제가 될 수준으로 해당 부분이 문제의 난이도를 끌어 올린 것 같다.
+
+</pre>
+    </div>
+    <script>hljs.highlightAll()</script>
+  </body>
+</html>
